@@ -115,12 +115,10 @@ export function isWithinRecentWindow(pubDateStr, maxDays = MAX_AGE_DAYS) {
 
 export function isConcursoRelevant(title, description) {
   const titleNorm = normalizeSearch(title);
-  const norm = normalizeSearch(`${title} ${description}`);
-  const positives = [
-    'concurso', 'edital', 'processo seletivo', 'inscricoes abertas', 'banca definida',
-    'banca contratada', 'vagas publicas', 'prefeitura', 'tribunal', 'policia militar',
-    'policia civil', 'sefaz', 'defensoria', 'ministerio publico', 'camara municipal',
-    'guarda municipal', 'selecao publica', 'certame',
+  const titlePositives = [
+    'concurso', 'edital', 'processo seletivo', 'seletivo', 'chamada publica',
+    'inscricoes', 'vagas', 'banca definida', 'banca contratada', 'autorizado',
+    'previsto', 'prefeitura', 'camara municipal', 'guarda municipal', 'certame',
   ];
   const negatives = [
     'gabarito', 'resultado final', 'nota de corte', 'como calcular', 'dicas de portugues',
@@ -128,10 +126,17 @@ export function isConcursoRelevant(title, description) {
     'equilibrio economico', 'lei nº 14.133', 'confira os editais abertos', 'mais de 40 editais',
     'reunem mais de', 'veja a lista', 'confira a lista', 'concursos com inscricoes abertas',
     'inscricoes terminam', 'encerram nesta semana',
+    'sujeito passivo', 'regime especial', 'intimacao', 'simulado', 'resumo de ',
+    'como estudar', 'o que estudar', 'o que cai na prova', 'gabarito extraoficial',
   ];
-  if (!positives.some((p) => norm.includes(p))) return false;
+  // Exige sinal real de concurso/edital/vagas no TÍTULO (evita artigos de estudo tipo "Sujeito passivo SEFAZ/AL")
+  if (!titlePositives.some((p) => titleNorm.includes(p))) return false;
   if (negatives.some((n) => titleNorm.includes(n))) return false;
-  if (/^(?:concursos|editais)\s+(?:abertos|previstos|publicos|autorizados|em 202\d|202\d|no brasil|nesta semana|da semana)/i.test(titleNorm)) {
+  if (
+    /^(?:concursos|editais)\s+(?:abertos|previstos|publicos|autorizados|em 202\d|202\d|no brasil|nesta semana|da semana|ambientais|municipais|estaduais|federais|administrativos|policiais|fiscais|bancarios|educacionais)/i.test(
+      titleNorm
+    )
+  ) {
     return false;
   }
   return true;
@@ -639,12 +644,20 @@ export async function runAiScout(db, { triggerType = 'manual', maxNew = null } =
   let usedProvider = settings.ai_provider || 'sintetizador-original-local';
 
   const checkFp = db.prepare('SELECT id FROM articles WHERE source_fingerprint = ? OR source_url = ? LIMIT 1');
-  const existingKeys = new Set(
-    db
-      .prepare('SELECT organ, state_code FROM articles')
-      .all()
-      .map((r) => `${buildOrganFingerprintKey(r.organ)}|${r.state_code}`)
-  );
+  const existingKeys = new Set();
+  const existingAcronyms = new Set();
+  for (const r of db.prepare('SELECT organ, state_code FROM articles').all()) {
+    const key = buildOrganFingerprintKey(r.organ);
+    if (key) {
+      existingKeys.add(`${key}|${r.state_code}`);
+      existingKeys.add(key);
+    }
+    const paren = String(r.organ || '').match(/\(([^)]+)\)/);
+    if (paren) {
+      const acr = normalizeSearch(paren[1]).replace(/\b202\d\b/g, '').replace(/[^a-z0-9]/g, '');
+      if (acr.length >= 3) existingAcronyms.add(acr);
+    }
+  }
   const updateSourceStatus = db.prepare(
     "UPDATE sources SET last_checked_at = datetime('now'), last_status = ?, items_found = ? WHERE id = ?"
   );
@@ -710,14 +723,23 @@ export async function runAiScout(db, { triggerType = 'manual', maxNew = null } =
         if (!isConcursoRelevant(item.title, item.description)) continue;
 
         const facts = extractFactsFromItem(item, q.src.name, q.src.category);
-        const orgKey = `${buildOrganFingerprintKey(facts.organ)}|${facts.state_code}`;
+        const baseKey = buildOrganFingerprintKey(facts.organ);
+        const strippedAcr = baseKey.replace(/\b202\d\b/g, '').replace(/[^a-z0-9]/g, '');
+        const orgKey = `${baseKey}|${facts.state_code}`;
         const fingerprint = sha256(orgKey);
 
-        if (existingKeys.has(orgKey) || checkFp.get(fingerprint, item.link)) {
+        if (
+          existingKeys.has(orgKey) ||
+          existingKeys.has(baseKey) ||
+          (strippedAcr.length >= 3 && existingAcronyms.has(strippedAcr)) ||
+          checkFp.get(fingerprint, item.link)
+        ) {
           duplicatesSkipped += 1;
           continue;
         }
         existingKeys.add(orgKey);
+        if (baseKey) existingKeys.add(baseKey);
+        if (strippedAcr.length >= 3) existingAcronyms.add(strippedAcr);
 
         const composed = await composeOriginalArticle(facts, settings);
         usedProvider = composed.ai_provider;

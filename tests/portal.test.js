@@ -261,6 +261,17 @@ test('Edital Hoje — SSR SEO, Ciclos (Abertos/Dez/2027), Imagens, Matérias Bas
       isConcursoRelevant('Concursos 2026: editais com salários até R$ 30 mil', 'Seleções em vários estados'),
       false
     );
+    assert.equal(
+      isConcursoRelevant(
+        'Sujeito passivo no regime especial para SEFAZ/AL',
+        'Estude este assunto para o concurso SEFAZ AL.'
+      ),
+      false
+    );
+    assert.equal(
+      isConcursoRelevant('Concursos Ambientais: veja panorama', 'Lista geral de seleções ambientais.'),
+      false
+    );
   });
 
   await t.test('Navegação same-site (www -> raiz) e og:image funcionam sem bloquear APIs cross-site', async () => {
