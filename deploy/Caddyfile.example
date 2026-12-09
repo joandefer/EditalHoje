@@ -1,0 +1,9 @@
+# Proxy reverso Caddy com HTTPS automático (Let's Encrypt sem precisar configurar Certbot)
+# 1. Instale o Caddy no servidor Linux
+# 2. Substitua concursosedital.com.br pelo seu domínio real
+# 3. Salve em /etc/caddy/Caddyfile e execute: sudo systemctl reload caddy
+
+concursosedital.com.br, www.concursosedital.com.br {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3001
+}

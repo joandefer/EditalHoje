@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: editalhoje
+    runtime: docker
+    plan: starter
+    region: oregon
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: editalhoje-sqlite
+      mountPath: /var/data
+      sizeGB: 2
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 3001
+      - key: DB_PATH
+        value: /var/data/editalhoje.db
+      - key: FORCE_HTTPS
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: SITE_URL
+        value: https://concursosedital.com.br
+      - key: SCOUT_ENABLED
+        value: "true"
+      - key: SCOUT_HOURS_BRT
+        value: "8,13,19"
+      - key: ADMIN_EMAIL
+        value: admin@concursosedital.com.br
+      # Senha pedida na tela de criação do Blueprint (troque da senha padrão local!)
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Opcionais (podem ser preenchidos depois direto no painel /admin):
+      # GEMINI_API_KEY e ADSENSE_PUBLISHER_ID

@@ -1,0 +1,221 @@
+.admin-main {
+  padding-block: 1.5rem 3.5rem;
+}
+
+.admin-tab {
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.admin-tab:hover,
+.admin-tab.is-active {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.login-card {
+  max-width: 440px;
+  margin: 2.5rem auto;
+  padding: 1.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.login-card h1 { margin: 0; font-size: 1.35rem; color: var(--brand); }
+.pass-row { display: flex; gap: 0.45rem; }
+.pass-row input { flex: 1; }
+.login-hint {
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+}
+
+.admin-alert {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #fecdca;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.scout-banner {
+  background: var(--open-bg);
+  color: var(--open);
+  border: 1px solid #a7f3d0;
+  padding: 0.85rem 1.05rem;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-block-end: 1rem;
+}
+
+.admin-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.admin-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+.admin-bar h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+
+.inline-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+
+.editor-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.panel-box {
+  padding: 1.2rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.panel-box h2 { margin: 0; font-size: 1.05rem; color: var(--brand); }
+.panel-box h3 { margin: 0; font-size: 0.92rem; }
+
+.list-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.55rem;
+}
+.list-toolbar input,
+.list-toolbar select {
+  font: inherit;
+  font-size: 0.88rem;
+  min-height: 40px;
+  padding: 0.4rem 0.7rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 680px;
+  overflow-y: auto;
+}
+
+.admin-item-row {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.85rem;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.admin-item-row.is-selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.admin-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.admin-item-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+.admin-item-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.check-line input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand);
+  flex-shrink: 0;
+}
+
+.add-source-box {
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--border);
+}
+.add-source-box input,
+.add-source-box select {
+  font: inherit;
+  font-size: 0.88rem;
+  min-height: 40px;
+  padding: 0.4rem 0.65rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.seo-checklist {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: 0.88rem;
+  color: var(--text-2);
+}
+.seo-checklist a { color: var(--brand); font-weight: 600; }
+
+@media (max-width: 980px) {
+  .editor-split,
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

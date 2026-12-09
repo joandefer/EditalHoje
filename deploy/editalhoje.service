@@ -1,0 +1,25 @@
+[Unit]
+Description=Edital Hoje - Portal de Concursos Publicos (SSR + Robo IA 3x/dia)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/editalhoje
+EnvironmentFile=/opt/editalhoje/.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3001
+Environment=FORCE_HTTPS=true
+ExecStart=/usr/bin/node /opt/editalhoje/src/server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/editalhoje/data
+
+[Install]
+WantedBy=multi-user.target

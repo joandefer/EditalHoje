@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel Editorial &amp; Robô IA — Edital Hoje</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+            <rect width="32" height="32" rx="8" fill="#0f4c5c"/>
+            <path d="M9 10h14M9 16h10M9 22h14" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="23" cy="16" r="2.5" fill="#d97706"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>Edital Hoje</strong>
+          <span>Painel Editorial &amp; Automação</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" id="admin-nav" aria-label="Seções do painel" hidden>
+        <button type="button" class="admin-tab is-active" data-tab="articles">Artigos &amp; Editor</button>
+        <button type="button" class="admin-tab" data-tab="scout">Robô IA (3x/dia)</button>
+        <button type="button" class="admin-tab" data-tab="adsense">AdSense &amp; SEO</button>
+        <button type="button" class="admin-tab" data-tab="inbox">Alertas &amp; Contato</button>
+      </nav>
+
+      <div class="header-cta">
+        <a href="/" class="btn btn-ghost btn-sm">Ver site público ↗</a>
+        <button type="button" id="btn-admin-logout" class="btn btn-outline btn-sm" hidden>Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main" id="admin-root">
+    <!-- Tela de Login Admin -->
+    <section id="admin-login-view" class="card login-card" aria-labelledby="admin-login-title">
+      <h1 id="admin-login-title">Entrar no Painel Editorial</h1>
+      <p class="muted-text">Acesso protegido para editar e publicar artigos, gerenciar o robô IA 3x/dia e configurar o Google AdSense.</p>
+      <div id="admin-login-error" class="admin-alert" role="alert" hidden></div>
+
+      <form id="admin-login-form" class="stacked-form" method="POST" action="/api/admin/login" novalidate>
+        <div class="f-field">
+          <label for="adm-email">E-mail do editor *</label>
+          <input id="adm-email" name="email" type="email" autocomplete="username" value="admin@concursosedital.com.br" required>
+        </div>
+        <div class="f-field">
+          <label for="adm-password">Senha *</label>
+          <div class="pass-row">
+            <input id="adm-password" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" id="btn-toggle-adm-pass" class="btn btn-ghost btn-sm" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Acessar painel</button>
+      </form>
+      <p class="login-hint">Acesso local padrão: <code class="mono">admin@concursosedital.com.br</code> / <code class="mono">Edital@2026!</code> (altere via <code class="mono">.env</code> antes de publicar em produção).</p>
+    </section>
+
+    <!-- Workspace Autenticado -->
+    <div id="admin-workspace" hidden>
+      <!-- ABA 1: ARTIGOS & EDITOR CALMO -->
+      <section id="tab-articles" class="admin-panel">
+        <div class="admin-bar">
+          <div>
+            <h1>Artigos de Concursos</h1>
+            <p class="muted-text">Edite, revise rascunhos da IA ou publique novos concursos em poucos cliques.</p>
+          </div>
+          <div class="inline-row">
+            <button type="button" id="btn-run-scout-quick" class="btn btn-outline btn-sm">Pesquisar novos concursos agora</button>
+            <button type="button" id="btn-new-article" class="btn btn-primary btn-sm">+ Novo artigo</button>
+          </div>
+        </div>
+
+        <div class="editor-split">
+          <!-- Lista de Artigos -->
+          <div class="card panel-box">
+            <div class="list-toolbar">
+              <label for="adm-search-articles" class="skip-link">Filtrar artigos</label>
+              <input id="adm-search-articles" type="search" placeholder="Buscar por título, órgão ou UF...">
+              <select id="adm-filter-pub" aria-label="Filtrar por status de publicação">
+                <option value="all">Todos</option>
+                <option value="published">Publicados</option>
+                <option value="draft">Rascunhos</option>
+              </select>
+            </div>
+            <div id="admin-articles-list" class="admin-list"></div>
+          </div>
+
+          <!-- Editor Calmo de Artigo -->
+          <form id="article-editor-form" class="card panel-box stacked-form" novalidate>
+            <div class="editor-head">
+              <h2 id="editor-heading">Novo Artigo de Concurso</h2>
+              <span id="editor-meta-pill" class="pill pill-area">Manual</span>
+            </div>
+            <div id="editor-error" class="admin-alert" role="alert" hidden></div>
+            <input type="hidden" id="ed-id">
+
+            <div class="f-field">
+              <label for="ed-title">Título SEO do artigo *</label>
+              <input id="ed-title" type="text" required minlength="6" maxlength="160" placeholder="Ex.: Concurso Prefeitura de Campinas abre 240 vagas com salário de até R$ 8.500">
+            </div>
+
+            <div class="grid-2">
+              <div class="f-field">
+                <label for="ed-organ">Órgão / Instituição *</label>
+                <input id="ed-organ" type="text" required placeholder="Ex.: Prefeitura de Campinas">
+              </div>
+              <div class="f-field">
+                <label for="ed-pub-status">Publicação *</label>
+                <select id="ed-pub-status">
+                  <option value="published">Publicado no site</option>
+                  <option value="draft">Rascunho (revisão)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="f-field">
+                <label for="ed-uf">Estado / Esfera *</label>
+                <select id="ed-uf"></select>
+              </div>
+              <div class="f-field">
+                <label for="ed-city">Cidade / Abrangência</label>
+                <input id="ed-city" type="text" placeholder="Ex.: Campinas / Todo o Brasil">
+              </div>
+              <div class="f-field">
+                <label for="ed-sphere">Esfera</label>
+                <select id="ed-sphere">
+                  <option value="Federal">Federal</option>
+                  <option value="Estadual">Estadual</option>
+                  <option value="Municipal">Municipal</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="f-field">
+                <label for="ed-status">Situação do edital</label>
+                <select id="ed-status">
+                  <option value="aberto">Inscrições Abertas</option>
+                  <option value="previsto">Previsto / Programado</option>
+                  <option value="banca_definida">Banca Definida</option>
+                  <option value="encerrado">Encerrado</option>
+                </select>
+              </div>
+              <div class="f-field">
+                <label for="ed-area">Área</label>
+                <select id="ed-area"></select>
+              </div>
+              <div class="f-field">
+                <label for="ed-education">Escolaridade</label>
+                <select id="ed-education">
+                  <option value="Todos os Níveis">Todos os Níveis</option>
+                  <option value="Nível Fundamental">Nível Fundamental</option>
+                  <option value="Nível Médio / Técnico">Nível Médio / Técnico</option>
+                  <option value="Nível Superior">Nível Superior</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="f-field">
+                <label for="ed-vacancies">Nº de vagas</label>
+                <input id="ed-vacancies" type="text" inputmode="numeric" placeholder="Ex.: 240">
+              </div>
+              <div class="f-field">
+                <label for="ed-salary-text">Salário exibido</label>
+                <input id="ed-salary-text" type="text" placeholder="Ex.: R$ 3.500 a R$ 8.500">
+              </div>
+              <div class="f-field">
+                <label for="ed-board">Banca organizadora</label>
+                <input id="ed-board" type="text" placeholder="Ex.: Vunesp, FGV, Cebraspe">
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="f-field">
+                <label for="ed-deadline">Prazo de inscrição</label>
+                <input id="ed-deadline" type="text" placeholder="Ex.: Até 30/05">
+              </div>
+              <div class="f-field">
+                <label for="ed-exam">Previsão de prova</label>
+                <input id="ed-exam" type="text" placeholder="Ex.: Julho">
+              </div>
+              <div class="f-field">
+                <label for="ed-fee">Taxa de inscrição</label>
+                <input id="ed-fee" type="text" placeholder="Ex.: R$ 80,00">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="f-field">
+                <label for="ed-cycle">Ciclo / Calendário</label>
+                <select id="ed-cycle">
+                  <option value="aberto_recente">Abertos (Últimos 2 meses)</option>
+                  <option value="dezembro_2026">Previstos Dezembro/2026</option>
+                  <option value="previsto_2027">Previstos 2027</option>
+                </select>
+              </div>
+              <div class="f-field">
+                <label for="ed-image">Imagem editorial da capa</label>
+                <select id="ed-image"></select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="f-field">
+                <label for="ed-official-url">Site oficial do órgão (HTTPS)</label>
+                <input id="ed-official-url" type="url" placeholder="https://www.orgao.gov.br/">
+              </div>
+              <div class="f-field">
+                <label for="ed-url">Link oficial do edital / banca (HTTPS)</label>
+                <input id="ed-url" type="url" placeholder="https://...">
+              </div>
+            </div>
+
+            <div class="f-field">
+              <label for="ed-subjects">Matérias Base (separadas por vírgula)</label>
+              <input id="ed-subjects" type="text" placeholder="Ex.: Língua Portuguesa, Direito Constitucional, Direito Administrativo, Raciocínio Lógico">
+            </div>
+
+            <div class="f-field">
+              <label for="ed-excerpt">Resumo / Meta description SEO *</label>
+              <textarea id="ed-excerpt" rows="2" maxlength="300" required placeholder="Resumo claro de 1 a 2 frases exibido nos cards e no Google."></textarea>
+            </div>
+
+            <div class="f-field">
+              <label for="ed-content">Texto completo do artigo (use ## para subtítulos e - para listas) *</label>
+              <textarea id="ed-content" rows="10" required placeholder="## Panorama do concurso&#10;Escreva aqui o guia completo..."></textarea>
+            </div>
+
+            <div class="editor-actions">
+              <button type="submit" class="btn btn-primary">Salvar e aplicar</button>
+              <button type="button" id="btn-delete-article" class="btn btn-danger btn-sm" hidden>Excluir artigo</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ABA 2: ROBÔ IA 3X/DIA & FONTES RSS -->
+      <section id="tab-scout" class="admin-panel" hidden>
+        <div class="admin-bar">
+          <div>
+            <h1>Robô IA 3x/dia &amp; Fontes Monitoradas</h1>
+            <p class="muted-text" id="scout-schedule-desc">Pesquisa automática nos principais portais de concursos do Brasil, gerando artigos originais sem plágio.</p>
+          </div>
+          <button type="button" id="btn-run-scout-now" class="btn btn-primary">Executar Pesquisa Agora (Ao Vivo)</button>
+        </div>
+
+        <div id="scout-live-result" class="scout-banner" role="status" hidden></div>
+
+        <div class="grid-2">
+          <!-- Configurações da IA e Agenda -->
+          <form id="scout-settings-form" class="card panel-box stacked-form">
+            <h2>Agenda Automática &amp; Redator IA</h2>
+            <label class="check-line">
+              <input id="set-scout-enabled" type="checkbox">
+              <span>Ativar pesquisa automática 3x ao dia</span>
+            </label>
+            <label class="check-line">
+              <input id="set-auto-publish" type="checkbox">
+              <span>Publicar artigos automaticamente (desmarque para salvar como Rascunho e revisar antes)</span>
+            </label>
+            <div class="grid-2">
+              <div class="f-field">
+                <label for="set-hours">Horários (Brasília, 3x/dia)</label>
+                <input id="set-hours" type="text" placeholder="8,13,19">
+              </div>
+              <div class="f-field">
+                <label for="set-max-run">Máx. novos artigos por rodada</label>
+                <input id="set-max-run" type="text" inputmode="numeric" placeholder="8">
+              </div>
+            </div>
+            <div class="f-field">
+              <label for="set-ai-provider">Motor de redação original</label>
+              <select id="set-ai-provider">
+                <option value="local">Sintetizador Original Local (gratuito, sem chave)</option>
+                <option value="gemini">Google Gemini API (recomendado para artigos longos)</option>
+                <option value="openai">OpenAI API</option>
+              </select>
+            </div>
+            <div class="f-field">
+              <label for="set-gemini-key">Chave Google Gemini API (opcional)</label>
+              <input id="set-gemini-key" type="password" autocomplete="off" placeholder="AIza...">
+            </div>
+            <div class="f-field">
+              <label for="set-openai-key">Chave OpenAI API (opcional)</label>
+              <input id="set-openai-key" type="password" autocomplete="off" placeholder="sk-...">
+            </div>
+            <button type="submit" class="btn btn-primary">Salvar configurações da IA</button>
+          </form>
+
+          <!-- Fontes RSS -->
+          <div class="card panel-box stacked-form">
+            <h2>Fontes RSS Monitoradas</h2>
+            <div id="sources-list" class="admin-list"></div>
+            <form id="add-source-form" class="stacked-form add-source-box">
+              <h3>Adicionar nova fonte RSS pública</h3>
+              <div class="grid-2">
+                <input id="src-name" type="text" required placeholder="Nome do portal">
+                <select id="src-cat">
+                  <option value="abertos">Abertos</option>
+                  <option value="previstos">Previstos</option>
+                </select>
+              </div>
+              <input id="src-url" type="url" required placeholder="https://portal.com.br/feed/">
+              <button type="submit" class="btn btn-outline btn-sm">Adicionar fonte</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card panel-box">
+          <h2>Histórico de Execuções do Robô</h2>
+          <div id="scout-runs-list" class="admin-list"></div>
+        </div>
+      </section>
+
+      <!-- ABA 3: GOOGLE ADSENSE & SEO -->
+      <section id="tab-adsense" class="admin-panel" hidden>
+        <div class="admin-bar">
+          <div>
+            <h1>Google AdSense &amp; Saúde SEO</h1>
+            <p class="muted-text">Configure seu ID do AdSense sem mexer em código e valide todos os requisitos de aprovação do Google.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <form id="adsense-form" class="card panel-box stacked-form">
+            <h2>Configuração do Google AdSense</h2>
+            <label class="check-line">
+              <input id="ads-enabled" type="checkbox">
+              <span>Ativar exibição de scripts do Google AdSense nas páginas públicas</span>
+            </label>
+            <div class="f-field">
+              <label for="ads-pub-id">Publisher ID (ex.: ca-pub-1234567890123456)</label>
+              <input id="ads-pub-id" type="text" placeholder="ca-pub-0000000000000000">
+            </div>
+            <div class="grid-2">
+              <div class="f-field">
+                <label for="ads-slot-top">Slot ID — Banner Topo</label>
+                <input id="ads-slot-top" type="text" placeholder="Opcional">
+              </div>
+              <div class="f-field">
+                <label for="ads-slot-infeed">Slot ID — Entre Listagens</label>
+                <input id="ads-slot-infeed" type="text" placeholder="Opcional">
+              </div>
+              <div class="f-field">
+                <label for="ads-slot-article">Slot ID — Dentro do Artigo</label>
+                <input id="ads-slot-article" type="text" placeholder="Opcional">
+              </div>
+              <div class="f-field">
+                <label for="ads-slot-sidebar">Slot ID — Lateral</label>
+                <input id="ads-slot-sidebar" type="text" placeholder="Opcional">
+              </div>
+            </div>
+            <div class="f-field">
+              <label for="set-site-url">URL pública do domínio (para Canonical, Sitemap e RSS)</label>
+              <input id="set-site-url" type="url" placeholder="https://concursosedital.com.br">
+            </div>
+            <button type="submit" class="btn btn-primary">Salvar AdSense e SEO</button>
+          </form>
+
+          <div class="card panel-box stacked-form">
+            <h2>Checklist de Aprovação AdSense &amp; SEO</h2>
+            <ul class="seo-checklist">
+              <li><strong>SSR Nativo + JSON-LD:</strong> todas as páginas de concursos entregam HTML completo com Schema.org <code>NewsArticle</code>, <code>FAQPage</code> e <code>BreadcrumbList</code>.</li>
+              <li><strong>Conteúdo 100% original:</strong> a IA extrai fatos públicos e gera textos próprios sem copiar portais concorrentes.</li>
+              <li><strong>Páginas obrigatórias ativas:</strong> <a href="/sobre" target="_blank">/sobre</a>, <a href="/politica-de-privacidade" target="_blank">/politica-de-privacidade</a>, <a href="/termos-de-uso" target="_blank">/termos-de-uso</a> e <a href="/contato" target="_blank">/contato</a>.</li>
+              <li><strong>Rastreamento Googlebot:</strong> <a href="/sitemap.xml" target="_blank">/sitemap.xml</a>, <a href="/robots.txt" target="_blank">/robots.txt</a>, <a href="/rss.xml" target="_blank">/rss.xml</a> e <a href="/ads.txt" target="_blank">/ads.txt</a> gerados automaticamente.</li>
+              <li><strong>Zero CLS nos anúncios:</strong> todos os blocos de anúncio possuem altura reservada para proteger os Core Web Vitals.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: ALERTAS & MENSAGENS -->
+      <section id="tab-inbox" class="admin-panel" hidden>
+        <div class="admin-bar">
+          <div>
+            <h1>Alertas por E-mail &amp; Contato</h1>
+            <p class="muted-text">Assinantes cadastrados para receber novos editais e mensagens recebidas pelo formulário público.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card panel-box">
+            <h2>Assinantes de Alertas (<span id="alerts-count">0</span>)</h2>
+            <div id="alerts-list" class="admin-list"></div>
+          </div>
+          <div class="card panel-box">
+            <h2>Mensagens de Contato (<span id="messages-count">0</span>)</h2>
+            <div id="messages-list" class="admin-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" nonce="{{CSP_NONCE}}" src="/js/admin.js"></script>
+</body>
+</html>

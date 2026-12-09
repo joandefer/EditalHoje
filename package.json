@@ -1,0 +1,19 @@
+{
+  "name": "editalhoje",
+  "version": "1.0.0",
+  "description": "Edital Hoje — Portal editorial de concursos públicos abertos e previstos no Brasil com mapa interativo 27 UFs, curadoria automática com IA 3x/dia, SSR SEO e estrutura pronta para Google AdSense.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "scout": "node src/services/run-scout-cli.js",
+    "verify": "node scripts/verificar-pre-deploy.mjs",
+    "package": "node scripts/empacotar-producao.mjs",
+    "backup": "node scripts/backup-banco.mjs",
+    "test": "node --test tests/*.test.js"
+  }
+}
